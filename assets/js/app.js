@@ -4,6 +4,7 @@
     projects: [],
     ledger: [],
     chvs: [],
+    budgets: [],
     auditLogs: []
   };
 
@@ -12,12 +13,17 @@
     projects: [...(fallbackStore.projects || [])],
     ledger: [...(fallbackStore.ledger || [])],
     chvs: [...(fallbackStore.chvs || [])],
+    budgets: [...(fallbackStore.budgets || [])],
     auditLogs: [...(fallbackStore.auditLogs || [])],
     syncStatus: "محلي"
   };
 
   function hasGasUrl() {
     return typeof cfg.gasWebAppUrl === "string" && cfg.gasWebAppUrl.startsWith("https://script.google.com/");
+  }
+
+  function nowStamp() {
+    return new Date().toISOString().slice(0, 16).replace("T", " ");
   }
 
   async function apiGetBootstrap() {
@@ -51,9 +57,10 @@
       state.syncStatus = "جاري المزامنة...";
       renderSyncBadge();
       const data = await apiGetBootstrap();
-      if (Array.isArray(data.projects) && data.projects.length) state.projects = data.projects;
+      if (Array.isArray(data.projects)) state.projects = data.projects;
       if (Array.isArray(data.ledger)) state.ledger = data.ledger;
-      if (Array.isArray(data.chvs) && data.chvs.length) state.chvs = data.chvs;
+      if (Array.isArray(data.chvs)) state.chvs = data.chvs;
+      if (Array.isArray(data.budgets)) state.budgets = data.budgets;
       if (Array.isArray(data.auditLogs)) state.auditLogs = data.auditLogs;
       state.syncStatus = "متصل بـ Google Sheets";
     } catch (err) {
@@ -85,7 +92,7 @@
 
     state.ledger.unshift(record);
     state.auditLogs.unshift({
-      timestamp: new Date().toISOString().slice(0, 16).replace("T", " "),
+      timestamp: nowStamp(),
       role: state.role,
       action: `إضافة قيد ${record.id} (${amountOrig} ${currency})`
     });
@@ -93,7 +100,7 @@
 
     if (hasGasUrl()) {
       try {
-        await apiPost({ action: "add_ledger", role: state.role, tx });
+        await apiPost({ action: "add_ledger", role: state.role, tx: record });
         await refreshFromSheet();
       } catch (err) {
         alert("تم حفظ القيد محلياً لكن تعذر إرساله للشيت: " + err.message);
@@ -121,6 +128,83 @@
         await refreshFromSheet();
       } catch (err) {
         alert("تعذر تحديث الاعتماد في الشيت: " + err.message);
+      }
+    }
+  };
+
+  window.addProjectEntry = async function (proj) {
+    const record = {
+      code: (proj.code || "").trim(),
+      name: (proj.name || "").trim(),
+      donor: (proj.donor || "").trim(),
+      location: (proj.location || "").trim(),
+      status: proj.status || "نشط"
+    };
+    state.projects.unshift(record);
+    state.auditLogs.unshift({
+      timestamp: nowStamp(),
+      role: state.role,
+      action: `إضافة مشروع ${record.code} — ${record.name}`
+    });
+    renderAll();
+
+    if (hasGasUrl()) {
+      try {
+        await apiPost({ action: "add_project", role: state.role, project: record });
+        await refreshFromSheet();
+      } catch (err) {
+        alert("تم حفظ المشروع محلياً لكن تعذر إرساله للشيت: " + err.message);
+      }
+    }
+  };
+
+  window.addChvEntry = async function (chv) {
+    const record = {
+      id: (chv.id || ("CHV-" + Date.now().toString().slice(-5))).trim(),
+      name: (chv.name || "").trim(),
+      role: (chv.role || "متطوع").trim(),
+      location: (chv.location || "").trim(),
+      project_code: (chv.project_code || "SHARE-MTM").trim()
+    };
+    state.chvs.unshift(record);
+    state.auditLogs.unshift({
+      timestamp: nowStamp(),
+      role: state.role,
+      action: `إضافة كادر/متطوع ${record.id} — ${record.name}`
+    });
+    renderAll();
+
+    if (hasGasUrl()) {
+      try {
+        await apiPost({ action: "add_chv", role: state.role, chv: record });
+        await refreshFromSheet();
+      } catch (err) {
+        alert("تم حفظ الكادر محلياً لكن تعذر إرساله للشيت: " + err.message);
+      }
+    }
+  };
+
+  window.addBudgetEntry = async function (budget) {
+    const record = {
+      project_code: (budget.project_code || "SHARE-MTM").trim(),
+      activity_name: (budget.activity_name || "").trim(),
+      budget_usd: Number(budget.budget_usd || 0),
+      status: budget.status || "قيد التنفيذ"
+    };
+    state.budgets.unshift(record);
+    state.auditLogs.unshift({
+      timestamp: nowStamp(),
+      role: state.role,
+      action: `إضافة ميزانية/نشاط ${record.activity_name} (${record.budget_usd} USD)`
+    });
+    renderAll();
+
+    if (hasGasUrl()) {
+      try {
+        await apiPost({ action: "add_budget", role: state.role, budget: record });
+        await refreshFromSheet();
+      } catch (err) {
+        alert("تم حفظ الميزانية محلياً لكن تعذر إرسالها للشيت: " + err.message);
       }
     }
   };
