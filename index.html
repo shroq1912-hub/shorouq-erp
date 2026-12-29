@@ -67,7 +67,6 @@
     .btn:hover { opacity: 0.9; }
     .btn-primary { background: var(--primary-light); color: #fff; }
     .btn-light { background: #fff; color: var(--primary); }
-    .btn-accent { background: var(--accent); color: #fff; }
     .btn-approve { background: #198754; color: #fff; padding: 5px 10px; font-size: 0.8rem; }
     .container { max-width: 1280px; margin: 20px auto; padding: 0 16px; }
     .kpi-grid {
@@ -153,7 +152,7 @@
   <header>
     <div class="brand">
       <h1>منظمة شروق للتميز — النظام الإداري والمحاسبي</h1>
-      <small>لوحة متابعة المشاريع، دفتر القيود المالية، والاعتمادات</small>
+      <small>لوحة متابعة المشاريع، الميزانيات، الكوادر، ودفتر القيود المالية</small>
     </div>
     <div class="header-controls">
       <div class="badge-sync">المزامنة: <strong id="sync-status">جاري التحميل...</strong></div>
@@ -168,7 +167,6 @@
   </header>
 
   <main class="container">
-    <!-- بطاقات المؤشرات السريعة -->
     <section class="kpi-grid">
       <div class="kpi-card">
         <div class="label">إجمالي الإيرادات (USD)</div>
@@ -188,15 +186,15 @@
       </div>
     </section>
 
-    <!-- شريط التبويبات -->
     <nav class="tabs">
       <button type="button" class="tab-btn active" onclick="switchTab('ledger-tab', this)">دفتر القيود المالية</button>
+      <button type="button" class="tab-btn" onclick="switchTab('budgets-tab', this)">الميزانيات والأنشطة</button>
       <button type="button" class="tab-btn" onclick="switchTab('projects-tab', this)">المشاريع</button>
       <button type="button" class="tab-btn" onclick="switchTab('chvs-tab', this)">الكوادر والمتطوعون</button>
       <button type="button" class="tab-btn" onclick="switchTab('audit-tab', this)">سجل التدقيق</button>
     </nav>
 
-    <!-- تبويب دفتر القيود -->
+    <!-- دفتر القيود -->
     <section id="ledger-tab" class="tab-panel active">
       <div class="card">
         <h2>إضافة قيد مالي جديد</h2>
@@ -214,15 +212,15 @@
           </div>
           <div class="form-group">
             <label for="tx-project">المشروع</label>
-            <input type="text" id="tx-project" value="SHARE-MTM" placeholder="مثال: SHARE-MTM أو TSFP" required />
+            <input type="text" id="tx-project" value="SHARE-MTM" required />
           </div>
           <div class="form-group">
-            <label for="tx-category">البند / التصنيف</label>
+            <label for="tx-category">البند / النشاط</label>
             <input type="text" id="tx-category" placeholder="مثال: نقل، تدريب، تشغيل" required />
           </div>
           <div class="form-group">
             <label for="tx-amount">المبلغ</label>
-            <input type="number" id="tx-amount" step="0.01" min="0.01" placeholder="0.00" required />
+            <input type="number" id="tx-amount" step="0.01" min="0.01" required />
           </div>
           <div class="form-group">
             <label for="tx-currency">العملة</label>
@@ -259,16 +257,90 @@
                 <th>إجراء</th>
               </tr>
             </thead>
-            <tbody id="ledger-tbody">
-              <tr><td colspan="10" class="empty-msg">لا توجد قيود مسجلة حالياً</td></tr>
-            </tbody>
+            <tbody id="ledger-tbody"></tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- تبويب المشاريع -->
+    <!-- الميزانيات والأنشطة -->
+    <section id="budgets-tab" class="tab-panel">
+      <div class="card">
+        <h2>إضافة ميزانية أو نشاط جديد</h2>
+        <form id="budget-form" class="form-grid" onsubmit="handleAddBudget(event)">
+          <div class="form-group">
+            <label for="bud-project">رمز المشروع</label>
+            <input type="text" id="bud-project" value="SHARE-MTM" required />
+          </div>
+          <div class="form-group">
+            <label for="bud-activity">اسم النشاط / البند</label>
+            <input type="text" id="bud-activity" placeholder="مثال: تدريب الكوادر الصحية" required />
+          </div>
+          <div class="form-group">
+            <label for="bud-amount">الميزانية المخصصة (USD)</label>
+            <input type="number" id="bud-amount" step="0.01" min="0" required />
+          </div>
+          <div class="form-group">
+            <label for="bud-status">حالة النشاط</label>
+            <select id="bud-status">
+              <option value="قيد التنفيذ">قيد التنفيذ</option>
+              <option value="مخطط">مخطط</option>
+              <option value="مكتمل">مكتمل</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <button type="submit" class="btn btn-primary" style="width:100%;">حفظ الميزانية</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>جدول الميزانيات والأنشطة (مقارنة بالمنفّذ)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>المشروع</th>
+                <th>النشاط / البند</th>
+                <th>المخصص (USD)</th>
+                <th>المنفّذ (USD)</th>
+                <th>المتبقي (USD)</th>
+                <th>الحالة</th>
+              </tr>
+            </thead>
+            <tbody id="budgets-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- المشاريع -->
     <section id="projects-tab" class="tab-panel">
+      <div class="card">
+        <h2>إضافة مشروع جديد</h2>
+        <form id="project-form" class="form-grid" onsubmit="handleAddProject(event)">
+          <div class="form-group">
+            <label for="proj-code">رمز المشروع</label>
+            <input type="text" id="proj-code" placeholder="مثال: TSFP-NR" required />
+          </div>
+          <div class="form-group">
+            <label for="proj-name">اسم المشروع</label>
+            <input type="text" id="proj-name" placeholder="مثال: التغذية التكميلية" required />
+          </div>
+          <div class="form-group">
+            <label for="proj-donor">المانح / الشريك</label>
+            <input type="text" id="proj-donor" placeholder="مثال: WFP / بناء" required />
+          </div>
+          <div class="form-group">
+            <label for="proj-location">المحلية / الموقع</label>
+            <input type="text" id="proj-location" placeholder="مثال: المتمة / الدامر" required />
+          </div>
+          <div class="form-group">
+            <button type="submit" class="btn btn-primary" style="width:100%;">إضافة المشروع</button>
+          </div>
+        </form>
+      </div>
+
       <div class="card">
         <h2>قائمة المشاريع</h2>
         <div class="table-wrap">
@@ -282,16 +354,43 @@
                 <th>الحالة</th>
               </tr>
             </thead>
-            <tbody id="projects-tbody">
-              <tr><td colspan="5" class="empty-msg">لا توجد بيانات مشاريع معروضة بعد</td></tr>
-            </tbody>
+            <tbody id="projects-tbody"></tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- تبويب الكوادر والمتطوعين -->
+    <!-- الكوادر والمتطوعون -->
     <section id="chvs-tab" class="tab-panel">
+      <div class="card">
+        <h2>إضافة متطوع أو كادر صحي</h2>
+        <form id="chv-form" class="form-grid" onsubmit="handleAddChv(event)">
+          <div class="form-group">
+            <label for="chv-id">المعرف (اختياري)</label>
+            <input type="text" id="chv-id" placeholder="CHV-101" />
+          </div>
+          <div class="form-group">
+            <label for="chv-name">الاسم الكامل</label>
+            <input type="text" id="chv-name" required />
+          </div>
+          <div class="form-group">
+            <label for="chv-role">الدور</label>
+            <input type="text" id="chv-role" value="متطوع مجتمعي" required />
+          </div>
+          <div class="form-group">
+            <label for="chv-location">المركز / المحلية</label>
+            <input type="text" id="chv-location" placeholder="المتمة" required />
+          </div>
+          <div class="form-group">
+            <label for="chv-project">رمز المشروع</label>
+            <input type="text" id="chv-project" value="SHARE-MTM" required />
+          </div>
+          <div class="form-group">
+            <button type="submit" class="btn btn-primary" style="width:100%;">إضافة الكادر</button>
+          </div>
+        </form>
+      </div>
+
       <div class="card">
         <h2>الكوادر الصحية والمتطوعون</h2>
         <div class="table-wrap">
@@ -305,15 +404,13 @@
                 <th>المشروع</th>
               </tr>
             </thead>
-            <tbody id="chvs-tbody">
-              <tr><td colspan="5" class="empty-msg">لا توجد بيانات كوادر معروضة بعد</td></tr>
-            </tbody>
+            <tbody id="chvs-tbody"></tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- تبويب سجل التدقيق -->
+    <!-- سجل التدقيق -->
     <section id="audit-tab" class="tab-panel">
       <div class="card">
         <h2>سجل التدقيق والعمليات (Audit Logs)</h2>
@@ -326,9 +423,7 @@
                 <th>العملية</th>
               </tr>
             </thead>
-            <tbody id="audit-tbody">
-              <tr><td colspan="3" class="empty-msg">لا توجد عمليات مسجلة بعد</td></tr>
-            </tbody>
+            <tbody id="audit-tbody"></tbody>
           </table>
         </div>
       </div>
@@ -336,7 +431,6 @@
   </main>
 
   <script>
-    // تعيين تاريخ اليوم افتراضياً في نموذج إضافة القيد
     document.addEventListener("DOMContentLoaded", () => {
       const dateInput = document.getElementById("tx-date");
       if (dateInput) dateInput.value = new Date().toISOString().slice(0, 10);
@@ -351,11 +445,7 @@
 
     function handleAddLedger(e) {
       e.preventDefault();
-      if (typeof window.addLedgerEntry !== "function") {
-        alert("ملف app.js لم يتم تحميله بعد.");
-        return;
-      }
-      const tx = {
+      window.addLedgerEntry({
         date: document.getElementById("tx-date").value,
         type: document.getElementById("tx-type").value,
         projectCode: document.getElementById("tx-project").value.trim(),
@@ -363,13 +453,51 @@
         amountOrig: Number(document.getElementById("tx-amount").value),
         currency: document.getElementById("tx-currency").value,
         fxRate: Number(document.getElementById("tx-fx").value)
-      };
-      window.addLedgerEntry(tx);
+      });
       document.getElementById("tx-category").value = "";
       document.getElementById("tx-amount").value = "";
     }
 
-    // دالة العرض التي يستدعيها assets/js/app.js تلقائياً عند كل تحديث
+    function handleAddBudget(e) {
+      e.preventDefault();
+      window.addBudgetEntry({
+        project_code: document.getElementById("bud-project").value.trim(),
+        activity_name: document.getElementById("bud-activity").value.trim(),
+        budget_usd: Number(document.getElementById("bud-amount").value),
+        status: document.getElementById("bud-status").value
+      });
+      document.getElementById("bud-activity").value = "";
+      document.getElementById("bud-amount").value = "";
+    }
+
+    function handleAddProject(e) {
+      e.preventDefault();
+      window.addProjectEntry({
+        code: document.getElementById("proj-code").value.trim(),
+        name: document.getElementById("proj-name").value.trim(),
+        donor: document.getElementById("proj-donor").value.trim(),
+        location: document.getElementById("proj-location").value.trim()
+      });
+      document.getElementById("proj-code").value = "";
+      document.getElementById("proj-name").value = "";
+      document.getElementById("proj-donor").value = "";
+      document.getElementById("proj-location").value = "";
+    }
+
+    function handleAddChv(e) {
+      e.preventDefault();
+      window.addChvEntry({
+        id: document.getElementById("chv-id").value.trim(),
+        name: document.getElementById("chv-name").value.trim(),
+        role: document.getElementById("chv-role").value.trim(),
+        location: document.getElementById("chv-location").value.trim(),
+        project_code: document.getElementById("chv-project").value.trim()
+      });
+      document.getElementById("chv-id").value = "";
+      document.getElementById("chv-name").value = "";
+      document.getElementById("chv-location").value = "";
+    }
+
     window.renderShorouqERP = function (state) {
       const roleSelect = document.getElementById("role-select");
       if (roleSelect && state.role) roleSelect.value = state.role;
@@ -377,91 +505,104 @@
       const ledger = Array.isArray(state.ledger) ? state.ledger : [];
       const projects = Array.isArray(state.projects) ? state.projects : [];
       const chvs = Array.isArray(state.chvs) ? state.chvs : [];
+      const budgets = Array.isArray(state.budgets) ? state.budgets : [];
       const auditLogs = Array.isArray(state.auditLogs) ? state.auditLogs : [];
 
-      // حساب المؤشرات المالية
       let totalIncome = 0, totalExpense = 0, pending = 0;
+      const spentByProjectAndCat = {};
+
       ledger.forEach(r => {
         const usd = Number(r.amount_usd || 0);
         if (r.type === "income") totalIncome += usd;
-        else totalExpense += usd;
+        else {
+          totalExpense += usd;
+          const key = `${r.project_code || ""}||${(r.category || "").trim()}`;
+          spentByProjectAndCat[key] = (spentByProjectAndCat[key] || 0) + usd;
+        }
         if (r.status !== "approved") pending++;
       });
+
       document.getElementById("kpi-income").textContent = "$" + totalIncome.toFixed(2);
       document.getElementById("kpi-expense").textContent = "$" + totalExpense.toFixed(2);
       document.getElementById("kpi-balance").textContent = "$" + (totalIncome - totalExpense).toFixed(2);
       document.getElementById("kpi-pending").textContent = String(pending);
 
-      // جدول دفتر القيود
       const ledgerTbody = document.getElementById("ledger-tbody");
-      if (!ledger.length) {
-        ledgerTbody.innerHTML = '<tr><td colspan="10" class="empty-msg">لا توجد قيود مسجلة حالياً</td></tr>';
-      } else {
-        ledgerTbody.innerHTML = ledger.map(r => {
-          const isApproved = r.status === "approved";
-          const typeBadge = r.type === "income"
-            ? '<span class="pill pill-income">إيراد</span>'
-            : '<span class="pill pill-expense">مصروف</span>';
-          const statusBadge = isApproved
-            ? '<span class="pill pill-approved">معتمد</span>'
-            : '<span class="pill pill-draft">مسودة</span>';
-          const actionBtn = isApproved
-            ? (r.approved_by || "—")
-            : `<button type="button" class="btn btn-approve" onclick="window.approveLedgerEntry('${r.id}')">اعتماد</button>`;
-          return `<tr>
-            <td>${r.id || ""}</td>
-            <td>${String(r.date || "").slice(0, 10)}</td>
-            <td>${typeBadge}</td>
-            <td>${r.project_code || ""}</td>
-            <td>${r.category || ""}</td>
-            <td>${Number(r.amount_orig || 0).toLocaleString()} ${r.currency || ""}</td>
-            <td>$${Number(r.amount_usd || 0).toFixed(2)}</td>
-            <td>${statusBadge}</td>
-            <td>${r.created_by || ""}</td>
-            <td>${actionBtn}</td>
-          </tr>`;
-        }).join("");
-      }
+      ledgerTbody.innerHTML = !ledger.length
+        ? '<tr><td colspan="10" class="empty-msg">لا توجد قيود مسجلة حالياً</td></tr>'
+        : ledger.map(r => {
+            const isApproved = r.status === "approved";
+            const typeBadge = r.type === "income"
+              ? '<span class="pill pill-income">إيراد</span>'
+              : '<span class="pill pill-expense">مصروف</span>';
+            const statusBadge = isApproved
+              ? '<span class="pill pill-approved">معتمد</span>'
+              : '<span class="pill pill-draft">مسودة</span>';
+            const actionBtn = isApproved
+              ? (r.approved_by || "—")
+              : `<button type="button" class="btn btn-approve" onclick="window.approveLedgerEntry('${r.id}')">اعتماد</button>`;
+            return `<tr>
+              <td>${r.id || ""}</td>
+              <td>${String(r.date || "").slice(0, 10)}</td>
+              <td>${typeBadge}</td>
+              <td>${r.project_code || ""}</td>
+              <td>${r.category || ""}</td>
+              <td>${Number(r.amount_orig || 0).toLocaleString()} ${r.currency || ""}</td>
+              <td>$${Number(r.amount_usd || 0).toFixed(2)}</td>
+              <td>${statusBadge}</td>
+              <td>${r.created_by || ""}</td>
+              <td>${actionBtn}</td>
+            </tr>`;
+          }).join("");
 
-      // جدول المشاريع
+      const budgetsTbody = document.getElementById("budgets-tbody");
+      budgetsTbody.innerHTML = !budgets.length
+        ? '<tr><td colspan="6" class="empty-msg">لا توجد ميزانيات أو أنشطة مسجلة بعد</td></tr>'
+        : budgets.map(b => {
+            const allocated = Number(b.budget_usd || 0);
+            const key = `${b.project_code || ""}||${(b.activity_name || "").trim()}`;
+            const spent = Number(spentByProjectAndCat[key] || 0);
+            const remaining = allocated - spent;
+            return `<tr>
+              <td>${b.project_code || ""}</td>
+              <td>${b.activity_name || ""}</td>
+              <td>$${allocated.toFixed(2)}</td>
+              <td>$${spent.toFixed(2)}</td>
+              <td style="color:${remaining < 0 ? "var(--danger)" : "var(--primary)"};font-weight:600;">$${remaining.toFixed(2)}</td>
+              <td>${b.status || "قيد التنفيذ"}</td>
+            </tr>`;
+          }).join("");
+
       const projTbody = document.getElementById("projects-tbody");
-      if (!projects.length) {
-        projTbody.innerHTML = '<tr><td colspan="5" class="empty-msg">لا توجد بيانات مشاريع معروضة بعد</td></tr>';
-      } else {
-        projTbody.innerHTML = projects.map(p => `<tr>
-          <td>${p.code || p.project_code || p.id || ""}</td>
-          <td>${p.name || p.title || ""}</td>
-          <td>${p.donor || p.partner || ""}</td>
-          <td>${p.location || ""}</td>
-          <td>${p.status || "نشط"}</td>
-        </tr>`).join("");
-      }
+      projTbody.innerHTML = !projects.length
+        ? '<tr><td colspan="5" class="empty-msg">لا توجد بيانات مشاريع معروضة بعد</td></tr>'
+        : projects.map(p => `<tr>
+            <td>${p.code || p.project_code || p.id || ""}</td>
+            <td>${p.name || p.title || ""}</td>
+            <td>${p.donor || p.partner || ""}</td>
+            <td>${p.location || ""}</td>
+            <td>${p.status || "نشط"}</td>
+          </tr>`).join("");
 
-      // جدول الكوادر والمتطوعين
       const chvsTbody = document.getElementById("chvs-tbody");
-      if (!chvs.length) {
-        chvsTbody.innerHTML = '<tr><td colspan="5" class="empty-msg">لا توجد بيانات كوادر معروضة بعد</td></tr>';
-      } else {
-        chvsTbody.innerHTML = chvs.map(c => `<tr>
-          <td>${c.id || ""}</td>
-          <td>${c.name || ""}</td>
-          <td>${c.role || ""}</td>
-          <td>${c.location || c.facility || ""}</td>
-          <td>${c.project_code || c.project || ""}</td>
-        </tr>`).join("");
-      }
+      chvsTbody.innerHTML = !chvs.length
+        ? '<tr><td colspan="5" class="empty-msg">لا توجد بيانات كوادر معروضة بعد</td></tr>'
+        : chvs.map(c => `<tr>
+            <td>${c.id || ""}</td>
+            <td>${c.name || ""}</td>
+            <td>${c.role || ""}</td>
+            <td>${c.location || c.facility || ""}</td>
+            <td>${c.project_code || c.project || ""}</td>
+          </tr>`).join("");
 
-      // جدول سجل التدقيق
       const auditTbody = document.getElementById("audit-tbody");
-      if (!auditLogs.length) {
-        auditTbody.innerHTML = '<tr><td colspan="3" class="empty-msg">لا توجد عمليات مسجلة بعد</td></tr>';
-      } else {
-        auditTbody.innerHTML = auditLogs.map(a => `<tr>
-          <td>${a.timestamp || ""}</td>
-          <td>${a.role || ""}</td>
-          <td>${a.action || ""}</td>
-        </tr>`).join("");
-      }
+      auditTbody.innerHTML = !auditLogs.length
+        ? '<tr><td colspan="3" class="empty-msg">لا توجد عمليات مسجلة بعد</td></tr>'
+        : auditLogs.map(a => `<tr>
+            <td>${a.timestamp || ""}</td>
+            <td>${a.role || ""}</td>
+            <td>${a.action || ""}</td>
+          </tr>`).join("");
     };
   </script>
 
