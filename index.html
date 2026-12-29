@@ -49,8 +49,8 @@
       text-align: center;
     }
     .login-logo {
-      width: 84px;
-      height: 84px;
+      width: 88px;
+      height: 88px;
       object-fit: contain;
       margin: 0 auto 12px;
       border-radius: 12px;
@@ -123,8 +123,8 @@
     }
     .brand { display: flex; align-items: center; gap: 12px; }
     .header-logo {
-      width: 44px;
-      height: 44px;
+      width: 48px;
+      height: 48px;
       object-fit: contain;
       background: #fff;
       border-radius: 8px;
@@ -240,13 +240,50 @@
     .pill-income { background: #cfe2ff; color: #084298; }
     .pill-expense { background: #f8d7da; color: #842029; }
     .empty-msg { text-align: center; color: var(--muted); padding: 20px; }
+
+    /* ترويسة التقارير الرسمية عند الطباعة أو التصدير PDF */
+    .print-header {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+    }
+    .print-header img {
+      width: 76px;
+      height: 76px;
+      object-fit: contain;
+    }
+    .print-header .print-title { text-align: right; }
+    .print-header h2 { margin: 0; color: var(--primary); font-size: 1.3rem; }
+    .print-header p { margin: 4px 0 0; color: #4b5563; font-size: 0.9rem; }
+
+    @media print {
+      #login-overlay,
+      header,
+      .tabs,
+      #ledger-form,
+      #budget-form,
+      #project-form,
+      #chv-form,
+      .btn-approve {
+        display: none !important;
+      }
+      body { background: #fff !important; }
+      .container { max-width: 100%; margin: 0; padding: 0; }
+      .print-header { display: flex !important; }
+      .card { box-shadow: none; border: 1px solid #d1d5db; }
+    }
   </style>
 </head>
 <body>
   <!-- شاشة تسجيل الدخول -->
   <div id="login-overlay">
     <div class="login-card">
-      <img id="org-logo" class="login-logo" src="assets/img/logo.png" alt="شعار منظمة شروق للتميز"
+      <img id="org-logo" class="login-logo"
+           src="https://drive.google.com/thumbnail?id=1JuIktBU8gmp0pKa6uJCAR3sAJMo6RkY5&sz=w500"
+           alt="شعار منظمة شروق للتميز"
            onerror="this.style.display='none';document.getElementById('logo-fallback').style.display='flex';" />
       <div id="logo-fallback" class="login-logo-fallback">شروق</div>
 
@@ -279,7 +316,10 @@
   <!-- الشريط العلوي -->
   <header>
     <div class="brand">
-      <img class="header-logo" src="assets/img/logo.png" alt="شعار شروق" onerror="this.style.display='none'" />
+      <img class="header-logo"
+           src="https://drive.google.com/thumbnail?id=1JuIktBU8gmp0pKa6uJCAR3sAJMo6RkY5&sz=w500"
+           alt="شعار شروق"
+           onerror="this.style.display='none'" />
       <div>
         <h1>منظمة شروق للتميز — النظام الإداري والمحاسبي</h1>
         <small>لوحة متابعة المشاريع، الميزانيات، الكوادر، ودفتر القيود المالية</small>
@@ -294,11 +334,22 @@
         <option value="مدير النظام">مدير النظام</option>
       </select>
       <button type="button" class="btn btn-light" onclick="window.refreshShorouqERP && window.refreshShorouqERP()">تحديث البيانات</button>
+      <button type="button" class="btn btn-light" onclick="window.print()">طباعة التقرير</button>
       <button type="button" class="btn btn-logout" onclick="logoutERP()">خروج</button>
     </div>
   </header>
 
   <main class="container">
+    <!-- ترويسة التقارير الرسمية عند الطباعة أو التصدير PDF -->
+    <div class="print-header">
+      <div class="print-title">
+        <h2>منظمة شروق للتميز</h2>
+        <p>تقرير النظام الإداري والمحاسبي — <span id="print-date"></span></p>
+      </div>
+      <img src="https://drive.google.com/thumbnail?id=1JuIktBU8gmp0pKa6uJCAR3sAJMo6RkY5&sz=w500"
+           alt="شعار منظمة شروق للتميز" />
+    </div>
+
     <section class="kpi-grid">
       <div class="kpi-card">
         <div class="label">إجمالي الإيرادات (USD)</div>
@@ -620,6 +671,9 @@
     document.addEventListener("DOMContentLoaded", () => {
       const dateInput = document.getElementById("tx-date");
       if (dateInput) dateInput.value = new Date().toISOString().slice(0, 10);
+
+      const printDateEl = document.getElementById("print-date");
+      if (printDateEl) printDateEl.textContent = new Date().toLocaleDateString("ar-SD");
 
       const savedRole = sessionStorage.getItem("shorouq_auth_role");
       if (savedRole && AUTH_CONFIG.users[savedRole]) {
