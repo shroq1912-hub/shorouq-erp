@@ -3,19 +3,467 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>منظمة شروق للتميز — ERP</title>
+  <title>منظمة شروق للتميز — النظام الإداري والمحاسبي</title>
   <link rel="stylesheet" href="assets/css/style.css" />
+  <style>
+    :root {
+      --primary: #0f5132;
+      --primary-light: #198754;
+      --accent: #0d6efd;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --danger: #dc3545;
+      --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary), #146c43);
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .brand h1 { margin: 0; font-size: 1.25rem; }
+    .brand small { opacity: 0.9; font-size: 0.85rem; }
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .badge-sync {
+      background: rgba(255,255,255,0.18);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+    }
+    select, input, button {
+      font-family: inherit;
+      font-size: 0.9rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+    }
+    .btn {
+      cursor: pointer;
+      border: none;
+      font-weight: 600;
+      transition: opacity 0.2s;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-primary { background: var(--primary-light); color: #fff; }
+    .btn-light { background: #fff; color: var(--primary); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-approve { background: #198754; color: #fff; padding: 5px 10px; font-size: 0.8rem; }
+    .container { max-width: 1280px; margin: 20px auto; padding: 0 16px; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .kpi-card .label { color: var(--muted); font-size: 0.85rem; margin-bottom: 6px; }
+    .kpi-card .value { font-size: 1.45rem; font-weight: 700; color: var(--primary); }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .tab-btn {
+      background: #e9ecef;
+      color: var(--text);
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card h2 { margin: 0 0 14px; font-size: 1.05rem; color: var(--primary); }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    .form-group label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+    .form-group input, .form-group select { width: 100%; }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+      white-space: nowrap;
+    }
+    th { background: #f8f9fa; color: var(--muted); font-weight: 600; }
+    .pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .pill-approved { background: #d1e7dd; color: #0f5132; }
+    .pill-draft { background: #fff3cd; color: #664d03; }
+    .pill-income { background: #cfe2ff; color: #084298; }
+    .pill-expense { background: #f8d7da; color: #842029; }
+    .empty-msg { text-align: center; color: var(--muted); padding: 20px; }
+  </style>
 </head>
 <body>
   <header>
-    <h1>منظمة شروق للتميز — النظام الإداري والمحاسبي</h1>
-    <div>حالة المزامنة: <strong id="sync-status">جاري التحميل...</strong></div>
+    <div class="brand">
+      <h1>منظمة شروق للتميز — النظام الإداري والمحاسبي</h1>
+      <small>لوحة متابعة المشاريع، دفتر القيود المالية، والاعتمادات</small>
+    </div>
+    <div class="header-controls">
+      <div class="badge-sync">المزامنة: <strong id="sync-status">جاري التحميل...</strong></div>
+      <select id="role-select" onchange="window.setUserRole && window.setUserRole(this.value)" title="دور المستخدم الحالي">
+        <option value="موظف إدخال البيانات">موظف إدخال البيانات</option>
+        <option value="المدير المالي">المدير المالي</option>
+        <option value="المدير التنفيذي">المدير التنفيذي</option>
+        <option value="مدير النظام">مدير النظام</option>
+      </select>
+      <button type="button" class="btn btn-light" onclick="window.refreshShorouqERP && window.refreshShorouqERP()">تحديث البيانات</button>
+    </div>
   </header>
 
-  <main>
-    <button type="button" onclick="window.refreshShorouqERP && window.refreshShorouqERP()">تحديث من Google Sheets</button>
-    <pre id="debug-output"></pre>
+  <main class="container">
+    <!-- بطاقات المؤشرات السريعة -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="label">إجمالي الإيرادات (USD)</div>
+        <div class="value" id="kpi-income">$0.00</div>
+      </div>
+      <div class="kpi-card">
+        <div class="label">إجمالي المصروفات (USD)</div>
+        <div class="value" id="kpi-expense" style="color: var(--danger);">$0.00</div>
+      </div>
+      <div class="kpi-card">
+        <div class="label">الرصيد الصافي (USD)</div>
+        <div class="value" id="kpi-balance">$0.00</div>
+      </div>
+      <div class="kpi-card">
+        <div class="label">قيود بانتظار الاعتماد</div>
+        <div class="value" id="kpi-pending" style="color: var(--warning);">0</div>
+      </div>
+    </section>
+
+    <!-- شريط التبويبات -->
+    <nav class="tabs">
+      <button type="button" class="tab-btn active" onclick="switchTab('ledger-tab', this)">دفتر القيود المالية</button>
+      <button type="button" class="tab-btn" onclick="switchTab('projects-tab', this)">المشاريع</button>
+      <button type="button" class="tab-btn" onclick="switchTab('chvs-tab', this)">الكوادر والمتطوعون</button>
+      <button type="button" class="tab-btn" onclick="switchTab('audit-tab', this)">سجل التدقيق</button>
+    </nav>
+
+    <!-- تبويب دفتر القيود -->
+    <section id="ledger-tab" class="tab-panel active">
+      <div class="card">
+        <h2>إضافة قيد مالي جديد</h2>
+        <form id="ledger-form" class="form-grid" onsubmit="handleAddLedger(event)">
+          <div class="form-group">
+            <label for="tx-date">التاريخ</label>
+            <input type="date" id="tx-date" required />
+          </div>
+          <div class="form-group">
+            <label for="tx-type">نوع القيد</label>
+            <select id="tx-type">
+              <option value="expense">مصروف</option>
+              <option value="income">إيراد</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="tx-project">المشروع</label>
+            <input type="text" id="tx-project" value="SHARE-MTM" placeholder="مثال: SHARE-MTM أو TSFP" required />
+          </div>
+          <div class="form-group">
+            <label for="tx-category">البند / التصنيف</label>
+            <input type="text" id="tx-category" placeholder="مثال: نقل، تدريب، تشغيل" required />
+          </div>
+          <div class="form-group">
+            <label for="tx-amount">المبلغ</label>
+            <input type="number" id="tx-amount" step="0.01" min="0.01" placeholder="0.00" required />
+          </div>
+          <div class="form-group">
+            <label for="tx-currency">العملة</label>
+            <select id="tx-currency">
+              <option value="SDG">SDG</option>
+              <option value="USD">USD</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="tx-fx">سعر الصرف (SDG/USD)</label>
+            <input type="number" id="tx-fx" step="1" min="1" value="600" required />
+          </div>
+          <div class="form-group">
+            <button type="submit" class="btn btn-primary" style="width:100%;">حفظ القيد وإرساله</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>سجل القيود المالية</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>المعرف</th>
+                <th>التاريخ</th>
+                <th>النوع</th>
+                <th>المشروع</th>
+                <th>البند</th>
+                <th>المبلغ الأصلي</th>
+                <th>المعادل (USD)</th>
+                <th>الحالة</th>
+                <th>أُنشئ بواسطة</th>
+                <th>إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-tbody">
+              <tr><td colspan="10" class="empty-msg">لا توجد قيود مسجلة حالياً</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- تبويب المشاريع -->
+    <section id="projects-tab" class="tab-panel">
+      <div class="card">
+        <h2>قائمة المشاريع</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>رمز المشروع</th>
+                <th>اسم المشروع</th>
+                <th>المانح / الشريك</th>
+                <th>الموقع</th>
+                <th>الحالة</th>
+              </tr>
+            </thead>
+            <tbody id="projects-tbody">
+              <tr><td colspan="5" class="empty-msg">لا توجد بيانات مشاريع معروضة بعد</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- تبويب الكوادر والمتطوعين -->
+    <section id="chvs-tab" class="tab-panel">
+      <div class="card">
+        <h2>الكوادر الصحية والمتطوعون</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>المعرف</th>
+                <th>الاسم</th>
+                <th>الدور / الوظيفة</th>
+                <th>المحلية / المركز</th>
+                <th>المشروع</th>
+              </tr>
+            </thead>
+            <tbody id="chvs-tbody">
+              <tr><td colspan="5" class="empty-msg">لا توجد بيانات كوادر معروضة بعد</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- تبويب سجل التدقيق -->
+    <section id="audit-tab" class="tab-panel">
+      <div class="card">
+        <h2>سجل التدقيق والعمليات (Audit Logs)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الوقت والتاريخ</th>
+                <th>الدور</th>
+                <th>العملية</th>
+              </tr>
+            </thead>
+            <tbody id="audit-tbody">
+              <tr><td colspan="3" class="empty-msg">لا توجد عمليات مسجلة بعد</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <script>
+    // تعيين تاريخ اليوم افتراضياً في نموذج إضافة القيد
+    document.addEventListener("DOMContentLoaded", () => {
+      const dateInput = document.getElementById("tx-date");
+      if (dateInput) dateInput.value = new Date().toISOString().slice(0, 10);
+    });
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function handleAddLedger(e) {
+      e.preventDefault();
+      if (typeof window.addLedgerEntry !== "function") {
+        alert("ملف app.js لم يتم تحميله بعد.");
+        return;
+      }
+      const tx = {
+        date: document.getElementById("tx-date").value,
+        type: document.getElementById("tx-type").value,
+        projectCode: document.getElementById("tx-project").value.trim(),
+        category: document.getElementById("tx-category").value.trim(),
+        amountOrig: Number(document.getElementById("tx-amount").value),
+        currency: document.getElementById("tx-currency").value,
+        fxRate: Number(document.getElementById("tx-fx").value)
+      };
+      window.addLedgerEntry(tx);
+      document.getElementById("tx-category").value = "";
+      document.getElementById("tx-amount").value = "";
+    }
+
+    // دالة العرض التي يستدعيها assets/js/app.js تلقائياً عند كل تحديث
+    window.renderShorouqERP = function (state) {
+      const roleSelect = document.getElementById("role-select");
+      if (roleSelect && state.role) roleSelect.value = state.role;
+
+      const ledger = Array.isArray(state.ledger) ? state.ledger : [];
+      const projects = Array.isArray(state.projects) ? state.projects : [];
+      const chvs = Array.isArray(state.chvs) ? state.chvs : [];
+      const auditLogs = Array.isArray(state.auditLogs) ? state.auditLogs : [];
+
+      // حساب المؤشرات المالية
+      let totalIncome = 0, totalExpense = 0, pending = 0;
+      ledger.forEach(r => {
+        const usd = Number(r.amount_usd || 0);
+        if (r.type === "income") totalIncome += usd;
+        else totalExpense += usd;
+        if (r.status !== "approved") pending++;
+      });
+      document.getElementById("kpi-income").textContent = "$" + totalIncome.toFixed(2);
+      document.getElementById("kpi-expense").textContent = "$" + totalExpense.toFixed(2);
+      document.getElementById("kpi-balance").textContent = "$" + (totalIncome - totalExpense).toFixed(2);
+      document.getElementById("kpi-pending").textContent = String(pending);
+
+      // جدول دفتر القيود
+      const ledgerTbody = document.getElementById("ledger-tbody");
+      if (!ledger.length) {
+        ledgerTbody.innerHTML = '<tr><td colspan="10" class="empty-msg">لا توجد قيود مسجلة حالياً</td></tr>';
+      } else {
+        ledgerTbody.innerHTML = ledger.map(r => {
+          const isApproved = r.status === "approved";
+          const typeBadge = r.type === "income"
+            ? '<span class="pill pill-income">إيراد</span>'
+            : '<span class="pill pill-expense">مصروف</span>';
+          const statusBadge = isApproved
+            ? '<span class="pill pill-approved">معتمد</span>'
+            : '<span class="pill pill-draft">مسودة</span>';
+          const actionBtn = isApproved
+            ? (r.approved_by || "—")
+            : `<button type="button" class="btn btn-approve" onclick="window.approveLedgerEntry('${r.id}')">اعتماد</button>`;
+          return `<tr>
+            <td>${r.id || ""}</td>
+            <td>${String(r.date || "").slice(0, 10)}</td>
+            <td>${typeBadge}</td>
+            <td>${r.project_code || ""}</td>
+            <td>${r.category || ""}</td>
+            <td>${Number(r.amount_orig || 0).toLocaleString()} ${r.currency || ""}</td>
+            <td>$${Number(r.amount_usd || 0).toFixed(2)}</td>
+            <td>${statusBadge}</td>
+            <td>${r.created_by || ""}</td>
+            <td>${actionBtn}</td>
+          </tr>`;
+        }).join("");
+      }
+
+      // جدول المشاريع
+      const projTbody = document.getElementById("projects-tbody");
+      if (!projects.length) {
+        projTbody.innerHTML = '<tr><td colspan="5" class="empty-msg">لا توجد بيانات مشاريع معروضة بعد</td></tr>';
+      } else {
+        projTbody.innerHTML = projects.map(p => `<tr>
+          <td>${p.code || p.project_code || p.id || ""}</td>
+          <td>${p.name || p.title || ""}</td>
+          <td>${p.donor || p.partner || ""}</td>
+          <td>${p.location || ""}</td>
+          <td>${p.status || "نشط"}</td>
+        </tr>`).join("");
+      }
+
+      // جدول الكوادر والمتطوعين
+      const chvsTbody = document.getElementById("chvs-tbody");
+      if (!chvs.length) {
+        chvsTbody.innerHTML = '<tr><td colspan="5" class="empty-msg">لا توجد بيانات كوادر معروضة بعد</td></tr>';
+      } else {
+        chvsTbody.innerHTML = chvs.map(c => `<tr>
+          <td>${c.id || ""}</td>
+          <td>${c.name || ""}</td>
+          <td>${c.role || ""}</td>
+          <td>${c.location || c.facility || ""}</td>
+          <td>${c.project_code || c.project || ""}</td>
+        </tr>`).join("");
+      }
+
+      // جدول سجل التدقيق
+      const auditTbody = document.getElementById("audit-tbody");
+      if (!auditLogs.length) {
+        auditTbody.innerHTML = '<tr><td colspan="3" class="empty-msg">لا توجد عمليات مسجلة بعد</td></tr>';
+      } else {
+        auditTbody.innerHTML = auditLogs.map(a => `<tr>
+          <td>${a.timestamp || ""}</td>
+          <td>${a.role || ""}</td>
+          <td>${a.action || ""}</td>
+        </tr>`).join("");
+      }
+    };
+  </script>
 
   <script src="assets/js/config.js"></script>
   <script src="assets/js/app.js"></script>
