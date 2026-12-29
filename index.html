@@ -1,1 +1,23 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منظمة شروق للتميز — ERP</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <header>
+    <h1>منظمة شروق للتميز — النظام الإداري والمحاسبي</h1>
+    <div>حالة المزامنة: <strong id="sync-status">جاري التحميل...</strong></div>
+  </header>
 
+  <main>
+    <button type="button" onclick="window.refreshShorouqERP && window.refreshShorouqERP()">تحديث من Google Sheets</button>
+    <pre id="debug-output"></pre>
+  </main>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
