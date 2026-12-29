@@ -26,6 +26,90 @@
       color: var(--text);
       line-height: 1.5;
     }
+
+    /* شاشة تسجيل الدخول */
+    #login-overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, var(--primary), #146c43);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 9999;
+    }
+    .login-card {
+      background: #fff;
+      color: var(--text);
+      width: 100%;
+      max-width: 420px;
+      border-radius: 14px;
+      padding: 28px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+      text-align: center;
+    }
+    .login-logo {
+      width: 84px;
+      height: 84px;
+      object-fit: contain;
+      margin: 0 auto 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 6px;
+      background: #fff;
+      display: block;
+    }
+    .login-logo-fallback {
+      display: none;
+      width: 78px;
+      height: 78px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.25rem;
+    }
+    .login-card h2 { margin: 0 0 4px; color: var(--primary); font-size: 1.25rem; }
+    .login-card p { margin: 0 0 18px; color: var(--muted); font-size: 0.88rem; }
+    .login-field { text-align: right; margin-bottom: 12px; }
+    .login-field label { display: block; font-size: 0.84rem; color: #374151; margin-bottom: 4px; }
+    .login-field select,
+    .login-field input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+    .login-error {
+      display: none;
+      color: var(--danger);
+      background: #f8d7da;
+      border: 1px solid #f5c2c7;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.84rem;
+      margin-bottom: 12px;
+      text-align: right;
+    }
+    .login-submit {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 8px;
+      background: var(--primary-light);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .login-submit:hover { opacity: 0.94; }
+
+    /* الهيدر واللوحة */
     header {
       background: linear-gradient(135deg, var(--primary), #146c43);
       color: #fff;
@@ -35,10 +119,19 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
     }
-    .brand h1 { margin: 0; font-size: 1.25rem; }
-    .brand small { opacity: 0.9; font-size: 0.85rem; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .header-logo {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      background: #fff;
+      border-radius: 8px;
+      padding: 3px;
+    }
+    .brand h1 { margin: 0; font-size: 1.2rem; }
+    .brand small { opacity: 0.9; font-size: 0.83rem; }
     .header-controls {
       display: flex;
       flex-wrap: wrap;
@@ -46,7 +139,7 @@
       gap: 10px;
     }
     .badge-sync {
-      background: rgba(255,255,255,0.18);
+      background: rgba(255, 255, 255, 0.18);
       padding: 6px 12px;
       border-radius: 20px;
       font-size: 0.85rem;
@@ -67,6 +160,7 @@
     .btn:hover { opacity: 0.9; }
     .btn-primary { background: var(--primary-light); color: #fff; }
     .btn-light { background: #fff; color: var(--primary); }
+    .btn-logout { background: rgba(255, 255, 255, 0.16); color: #fff; border: 1px solid rgba(255, 255, 255, 0.35); }
     .btn-approve { background: #198754; color: #fff; padding: 5px 10px; font-size: 0.8rem; }
     .container { max-width: 1280px; margin: 20px auto; padding: 0 16px; }
     .kpi-grid {
@@ -80,7 +174,7 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 16px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
     }
     .kpi-card .label { color: var(--muted); font-size: 0.85rem; margin-bottom: 6px; }
     .kpi-card .value { font-size: 1.45rem; font-weight: 700; color: var(--primary); }
@@ -110,7 +204,7 @@
       border-radius: 10px;
       padding: 18px;
       margin-bottom: 18px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
     }
     .card h2 { margin: 0 0 14px; font-size: 1.05rem; color: var(--primary); }
     .form-grid {
@@ -149,20 +243,58 @@
   </style>
 </head>
 <body>
+  <!-- شاشة تسجيل الدخول -->
+  <div id="login-overlay">
+    <div class="login-card">
+      <img id="org-logo" class="login-logo" src="assets/img/logo.png" alt="شعار منظمة شروق للتميز"
+           onerror="this.style.display='none';document.getElementById('logo-fallback').style.display='flex';" />
+      <div id="logo-fallback" class="login-logo-fallback">شروق</div>
+
+      <h2>منظمة شروق للتميز</h2>
+      <p>تسجيل الدخول إلى النظام الإداري والمحاسبي</p>
+
+      <form id="login-form" onsubmit="handleLogin(event)">
+        <div class="login-field">
+          <label for="login-user">اسم المستخدم / الدور</label>
+          <select id="login-user" required>
+            <option value="موظف إدخال البيانات">موظف إدخال البيانات (data_entry)</option>
+            <option value="المدير المالي">المدير المالي (finance_mgr)</option>
+            <option value="المدير التنفيذي">المدير التنفيذي (exec_dir)</option>
+            <option value="مدير النظام">مدير النظام (admin)</option>
+          </select>
+        </div>
+
+        <div class="login-field">
+          <label for="login-pass">كلمة المرور</label>
+          <input id="login-pass" type="password" required placeholder="أدخل كلمة المرور" autocomplete="current-password" />
+        </div>
+
+        <div id="login-error" class="login-error"></div>
+
+        <button type="submit" class="login-submit">دخول إلى النظام</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- الشريط العلوي -->
   <header>
     <div class="brand">
-      <h1>منظمة شروق للتميز — النظام الإداري والمحاسبي</h1>
-      <small>لوحة متابعة المشاريع، الميزانيات، الكوادر، ودفتر القيود المالية</small>
+      <img class="header-logo" src="assets/img/logo.png" alt="شعار شروق" onerror="this.style.display='none'" />
+      <div>
+        <h1>منظمة شروق للتميز — النظام الإداري والمحاسبي</h1>
+        <small>لوحة متابعة المشاريع، الميزانيات، الكوادر، ودفتر القيود المالية</small>
+      </div>
     </div>
     <div class="header-controls">
       <div class="badge-sync">المزامنة: <strong id="sync-status">جاري التحميل...</strong></div>
-      <select id="role-select" onchange="window.setUserRole && window.setUserRole(this.value)" title="دور المستخدم الحالي">
+      <select id="role-select" onchange="window.setUserRole && window.setUserRole(this.value)" title="دور المستخدم الحالي" disabled>
         <option value="موظف إدخال البيانات">موظف إدخال البيانات</option>
         <option value="المدير المالي">المدير المالي</option>
         <option value="المدير التنفيذي">المدير التنفيذي</option>
         <option value="مدير النظام">مدير النظام</option>
       </select>
       <button type="button" class="btn btn-light" onclick="window.refreshShorouqERP && window.refreshShorouqERP()">تحديث البيانات</button>
+      <button type="button" class="btn btn-logout" onclick="logoutERP()">خروج</button>
     </div>
   </header>
 
@@ -274,7 +406,7 @@
           </div>
           <div class="form-group">
             <label for="bud-activity">اسم النشاط / البند</label>
-            <input type="text" id="bud-activity" placeholder="مثال: تدريب الكوادر الصحية" required />
+            <input type="text" id="bud-activity" placeholder="مثال: ورشة تدريبية" required />
           </div>
           <div class="form-group">
             <label for="bud-amount">الميزانية المخصصة (USD)</label>
@@ -431,9 +563,68 @@
   </main>
 
   <script>
+    // كلمة المرور الموحدة المبدئية (يمكن تغييرها لاحقاً من هنا أو عبر window.SHOROUQ_CONFIG.sharedPassword)
+    const AUTH_CONFIG = {
+      sharedPassword: "Shorouq@2026",
+      users: {
+        "موظف إدخال البيانات": "data_entry",
+        "المدير المالي": "finance_mgr",
+        "المدير التنفيذي": "exec_dir",
+        "مدير النظام": "admin"
+      }
+    };
+
+    function getExpectedPassword() {
+      const cfgPass = window.SHOROUQ_CONFIG && window.SHOROUQ_CONFIG.sharedPassword;
+      return (typeof cfgPass === "string" && cfgPass.length > 0) ? cfgPass : AUTH_CONFIG.sharedPassword;
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const role = document.getElementById("login-user").value;
+      const pass = document.getElementById("login-pass").value;
+      const errEl = document.getElementById("login-error");
+
+      if (!AUTH_CONFIG.users[role] || pass !== getExpectedPassword()) {
+        errEl.textContent = "اسم المستخدم أو كلمة المرور غير صحيحة.";
+        errEl.style.display = "block";
+        return;
+      }
+
+      errEl.style.display = "none";
+      sessionStorage.setItem("shorouq_auth_role", role);
+      applyAuthenticatedRole(role);
+    }
+
+    function applyAuthenticatedRole(role) {
+      const overlay = document.getElementById("login-overlay");
+      const roleSelect = document.getElementById("role-select");
+      if (overlay) overlay.style.display = "none";
+      if (roleSelect) {
+        roleSelect.value = role;
+        roleSelect.disabled = true;
+      }
+      if (typeof window.setUserRole === "function") {
+        window.setUserRole(role);
+      }
+    }
+
+    function logoutERP() {
+      sessionStorage.removeItem("shorouq_auth_role");
+      const passInput = document.getElementById("login-pass");
+      if (passInput) passInput.value = "";
+      const overlay = document.getElementById("login-overlay");
+      if (overlay) overlay.style.display = "flex";
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
       const dateInput = document.getElementById("tx-date");
       if (dateInput) dateInput.value = new Date().toISOString().slice(0, 10);
+
+      const savedRole = sessionStorage.getItem("shorouq_auth_role");
+      if (savedRole && AUTH_CONFIG.users[savedRole]) {
+        applyAuthenticatedRole(savedRole);
+      }
     });
 
     function switchTab(tabId, btn) {
